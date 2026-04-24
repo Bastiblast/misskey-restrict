@@ -280,7 +280,7 @@ export class UserFollowingService implements OnModuleInit {
 		if (alreadyFollowed) return;
 
 		// 通知を作成
-		if (follower.host === null) {
+		if (follower.host === null && !this.meta.silentFollows) {
 			const profile = await this.cacheService.userProfileCache.fetch(followee.id);
 
 			this.notificationService.createNotification(follower.id, 'followRequestAccepted', {
@@ -345,8 +345,10 @@ export class UserFollowingService implements OnModuleInit {
 			});
 
 			// 通知を作成
-			this.notificationService.createNotification(followee.id, 'follow', {
-			}, follower.id);
+			if (!this.meta.silentFollows) {
+				this.notificationService.createNotification(followee.id, 'follow', {
+				}, follower.id);
+			}
 		}
 	}
 
@@ -531,8 +533,10 @@ export class UserFollowingService implements OnModuleInit {
 			}).then(packed => this.globalEventService.publishMainStream(followee.id, 'meUpdated', packed));
 
 			// 通知を作成
-			this.notificationService.createNotification(followee.id, 'receiveFollowRequest', {
-			}, follower.id);
+			if (!this.meta.silentFollows) {
+				this.notificationService.createNotification(followee.id, 'receiveFollowRequest', {
+				}, follower.id);
+			}
 		}
 
 		if (this.userEntityService.isLocalUser(follower) && this.userEntityService.isRemoteUser(followee)) {

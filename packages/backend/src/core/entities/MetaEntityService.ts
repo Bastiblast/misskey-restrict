@@ -136,6 +136,7 @@ export class MetaEntityService {
 			maxFileSize: this.config.maxFileSize,
 			federation: this.meta.federation,
 			enableRestrictMode: instance.enableRestrictMode,
+			silentFollows: instance.silentFollows,
 		};
 
 		return packed;

@@ -727,6 +727,11 @@ export class MiMeta {
 	})
 	public enableRestrictMode: boolean;
 
+	@Column('boolean', {
+		default: false,
+	})
+	public silentFollows: boolean;
+
 	@Column('jsonb', {
 		default: { },
 	})
