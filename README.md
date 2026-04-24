@@ -1,63 +1,192 @@
 <div align="center">
-<a href="https://misskey-hub.net">
-	<img src="./assets/title_float.svg" alt="Misskey logo" style="border-radius:50%" width="300"/>
+
+<a href="#">
+	<img src="./assets/title_float.svg" alt="Misskey Restrict" style="border-radius:50%" width="280"/>
 </a>
 
-**🌎 **Misskey** is an open source, federated social media platform that's free forever! 🚀**
+<h1>🛡️ Misskey Restrict</h1>
 
-[Learn more](https://misskey-hub.net/)
+<p><strong>Le réseau social privé et sécurisé pour votre famille et vos amis.</strong></p>
 
----
+<p>
+  <a href="#features">Features</a> •
+  <a href="#pourquoi">Pourquoi ?</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#securite">Sécurité</a>
+</p>
 
-<a href="https://misskey-hub.net/servers/">
-		<img src="https://custom-icon-badges.herokuapp.com/badge/find_an-instance-acea31?logoColor=acea31&style=for-the-badge&logo=misskey&labelColor=363B40" alt="find an instance"/></a>
-
-<a href="https://misskey-hub.net/docs/for-admin/install/guides/">
-		<img src="https://custom-icon-badges.herokuapp.com/badge/create_an-instance-FBD53C?logoColor=FBD53C&style=for-the-badge&logo=server&labelColor=363B40" alt="create an instance"/></a>
-
-<a href="./CONTRIBUTING.md">
-		<img src="https://custom-icon-badges.herokuapp.com/badge/become_a-contributor-A371F7?logoColor=A371F7&style=for-the-badge&logo=git-merge&labelColor=363B40" alt="become a contributor"/></a>
-
-<a href="https://discord.gg/Wp8gVStHW3">
-		<img src="https://custom-icon-badges.herokuapp.com/badge/join_the-community-5865F2?logoColor=5865F2&style=for-the-badge&logo=discord&labelColor=363B40" alt="join the community"/></a>
-
-<a href="https://www.patreon.com/syuilo">
-		<img src="https://custom-icon-badges.herokuapp.com/badge/become_a-patron-F96854?logoColor=F96854&style=for-the-badge&logo=patreon&labelColor=363B40" alt="become a patron"/></a>
-
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/misskey-dev/misskey)
-
-<a href="https://flatt.tech/oss/gmo/trampoline" target="_blank"><img src="https://flatt.tech/assets/images/badges/gmo-oss.svg" height="24px"/></a>
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%203.0-blue.svg?style=flat-square)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%5E22.15.0-brightgreen.svg?style=flat-square&logo=node.js)](.node-version)
+[![pnpm](https://img.shields.io/badge/pnpm-10.33.0-orange.svg?style=flat-square&logo=pnpm)](package.json)
 
 </div>
 
-## Thanks
+---
 
-<a href="https://sentry.io/"><img src="https://github.com/misskey-dev/misskey/assets/4439005/98576556-222f-467a-94be-e98dbda1d852" height="30" alt="Sentry" /></a>
+## 🏠 Un Espace Sûr pour Vos Proches
 
-Thanks to [Sentry](https://sentry.io/) for providing the error tracking platform that helps us catch unexpected errors.
+**Misskey Restrict** est une version de [Misskey](https://misskey-hub.net/) conçue pour les familles, les groupes d'amis et les communautés qui veulent **un espace de communication privé, contrôlé et sécurisé** — loin des regards indiscrets des réseaux publics.
 
-<a href="https://www.chromatic.com/"><img src="https://user-images.githubusercontent.com/321738/84662277-e3db4f80-af1b-11ea-88f5-91d67a5e59f6.png" height="30" alt="Chromatic" /></a>
+> *"En tant que parent, je voulais un endroit où mes enfants pouvaient partager avec leurs amis sans être exposés au grand jour d'Internet. Misskey Restrict répond exactement à ce besoin."*
 
-Thanks to [Chromatic](https://www.chromatic.com/) for providing the visual testing platform that helps us review UI changes and catch visual regressions.
+---
 
-<a href="https://about.codecov.io/for/open-source/"><img src="https://about.codecov.io/wp-content/themes/codecov/assets/brand/sentry-cobranding/logos/codecov-by-sentry-logo.svg" height="30" alt="Codecov" /></a>
+## 🔒 Features de Confidentialité Avancées
 
-Thanks to [Codecov](https://about.codecov.io/for/open-source/) for providing the code coverage platform that helps us improve our test coverage.
+### 🚫 Mode Restrict — Le Bouclier de Confidentialité
 
-<a href="https://crowdin.com/"><img src="https://user-images.githubusercontent.com/20679825/230709597-1299a011-171a-4294-a91e-355a9b37c672.svg" height="30" alt="Crowdin" /></a>
+Quand le **Mode Restrict** est activé, **aucun contenu n'est visible** sauf si vous et l'autre personne vous suivez mutuellement. Point final.
 
-Thanks to [Crowdin](https://crowdin.com/) for providing the localization platform that helps us translate Misskey into many languages.
+- ❌ Pas de profils publics  
+- ❌ Pas de publications visibles par des inconnus  
+- ❌ Pas de fuites de données via les moteurs de recherche  
+- ✅ Uniquement vos amis approuvés voient ce que vous partagez  
 
-<a href="https://hub.docker.com/"><img src="https://user-images.githubusercontent.com/20679825/230148221-f8e73a32-a49b-47c3-9029-9a15c3824f92.png" height="30" alt="Docker" /></a>
+### 🤫 Follows Silencieux
 
-Thanks to [Docker](https://hub.docker.com/) for providing the container platform that helps us run Misskey in production.
+Activez **Silent Follows** pour que les notifications de suivi soient complètement masquées. Les abonnements se font discrètement, sans alertes inutiles qui peuvent déranger ou exposer des activités.
+
+### 📱 Invitations par QR Code
+
+Partagez des accès facilement et en toute sécurité avec des **codes d'invitation uniques** générés sous forme de QR codes. Scannez, cliquez, inscrivez-vous — simple et contrôlé.
+
+```
+┌─────────────────────────────┐
+│  ┌───┬───┬───┬───┬───┐     │
+│  │ ■ │ ■ │ ■ │ □ │ ■ │     │
+│  ├───┼───┼───┼───┼───┤     │
+│  │ □ │ ■ │ □ │ ■ │ □ │     │
+│  ├───┼───┼───┼───┼───┤     │
+│  │ ■ │ □ │ ■ │ □ │ ■ │     │
+│  ├───┼───┼───┼───┼───┤     │
+│  │ □ │ ■ │ □ │ ■ │ □ │     │
+│  ├───┼───┼───┼───┼───┤     │
+│  │ ■ │ □ │ ■ │ □ │ ■ │     │
+│  └───┴───┴───┴───┴───┘     │
+│    Invite : X7K9-M2P4       │
+└─────────────────────────────┘
+```
+
+### 🎛️ Contrôle Parental Complet
+
+L'interface d'administration permet aux parents et administrateurs de :
+
+- Activer/désactiver le **Mode Restrict**
+- Gérer les **invitations** (créer, supprimer, suivre)
+- Activer les **Follows Silencieux**
+- Désactiver complètement la **fédération** (mode île)
+- Contrôler qui peut s'inscrire (invitation uniquement)
+
+---
+
+## 👨‍👩‍👧‍👦 Pourquoi Choisir Misskey Restrict ?
+
+| 🌐 Réseaux Publics | 🛡️ Misskey Restrict |
+|---|---|
+| Tout le monde peut voir vos posts | Seuls vos amis mutuels voient vos contenus |
+| Notifications constantes de followers | Follows silencieux, zéro notification |
+| Inscription ouverte à tous | Inscription sur invitation uniquement |
+| Données indexées par Google | Zéro indexation, zéro fuite |
+| Fédération mondiale | Mode île possible (aucune connexion externe) |
+
+---
+
+## 🚀 Installation Rapide
+
+### Avec Docker Compose
+
+```bash
+git clone https://github.com/Bastiblast/misskey-restrict.git
+cd misskey-restrict
+cp .config/docker_example.yml .config/default.yml
+# Éditez .config/default.yml avec vos paramètres
+docker compose up -d
+```
+
+### Avec Kubernetes
+
+```bash
+kubectl apply -k k8s/base/
+kubectl get pods -n misskey
+```
+
+### Configuration Essentielle
+
+Dans `.config/default.yml`, activez les features de sécurité :
+
+```yaml
+# Mode réseau privé strict
+enableRestrictMode: true
+
+# Follows sans notification
+silentFollows: true
+
+# Inscription sur invitation uniquement
+disableRegistration: true
+
+# Mode île (aucune fédération)
+federation: 'none'
+```
+
+---
+
+## 🏗 Architecture
+
+```
+┌─────────────────────────────────────┐
+│         Vos Appareils               │
+│   (Téléphone, Tablette, PC)         │
+└─────────────┬───────────────────────┘
+              │ HTTPS
+┌─────────────▼───────────────────────┐
+│      Misskey Restrict               │
+│  ┌────────────┐  ┌────────────┐    │
+│  │  Frontend  │  │  Backend   │    │
+│  │  (Vue.js)  │  │  (NestJS)  │    │
+│  └────────────┘  └────────────┘    │
+│         │              │            │
+│  ┌──────┴──────┐  ┌────┴────┐      │
+│  │  PostgreSQL │  │  Redis  │      │
+│  │   (Données) │  │ (Cache) │      │
+│  └─────────────┘  └─────────┘      │
+└─────────────────────────────────────┘
+```
+
+---
+
+## 🛠 Commandes de Développement
+
+```bash
+# Build complet
+pnpm build
+
+# Build backend (rolldown → packages/backend/built/boot/)
+pnpm --filter backend build
+
+# Build frontend (vite)
+pnpm --filter frontend build
+
+# Démarrer en mode développement
+pnpm dev
+
+# Tests
+pnpm --filter backend jest
+pnpm --filter backend jest:e2e
+
+# Migration base de données
+pnpm migrate
+```
+
+---
+
+## 📜 Licence
+
+[AGPL-3.0](LICENSE) — Logiciel libre, pour toujours.
 
 ---
 
 <div align="center">
-	
-Support us with a ⭐ !
 
-[![Star History Chart](https://api.star-history.com/svg?repos=misskey-dev/misskey&type=Date)](https://star-history.com/#misskey-dev/misskey&Date)
+**Fabriqué avec ❤️ pour protéger nos proches.**
 
 </div>
