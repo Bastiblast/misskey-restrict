@@ -93,7 +93,7 @@ export default defineConfig((args) => {
 			keepNames: true,
 			minify: !isWatchMode,
 			sourcemap: isWatchMode,
-			dir: './built',
+			dir: './built/boot',
 			cleanDir: !isWatchMode,
 			format: 'esm',
 		},

@@ -53,8 +53,8 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
-		@Inject(DI.meta)
-		private meta: MiMeta,
+	@Inject(DI.meta)
+	private serverSettings: MiMeta,
 
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
@@ -66,7 +66,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const policies = await this.roleService.getUserPolicies(me ? me.id : null);
-			if (!policies.gtlAvailable || this.meta.enableRestrictMode) {
+			if (!policies.gtlAvailable || this.serverSettings.enableRestrictMode) {
 				throw new ApiError(meta.errors.gtlDisabled);
 			}
 

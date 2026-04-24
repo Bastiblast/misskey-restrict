@@ -155,6 +155,8 @@ spec:
               mountPath: /misskey/files
             - name: built
               mountPath: /misskey/built
+            - name: backend-built
+              mountPath: /misskey/packages/backend/built
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
@@ -173,6 +175,10 @@ spec:
         - name: built
           hostPath:
             path: /root/devIronMenth/misskey-restrict/built
+            type: Directory
+        - name: backend-built
+          hostPath:
+            path: /root/devIronMenth/misskey-restrict/packages/backend/built
             type: Directory
 ---
 apiVersion: v1
