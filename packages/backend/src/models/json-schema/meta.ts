@@ -313,6 +313,10 @@ export const packedMetaLiteSchema = {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
+		silentFollows: {
+			type: 'boolean',
+			optional: false, nullable: false,
+		},
 	},
 } as const;
 
