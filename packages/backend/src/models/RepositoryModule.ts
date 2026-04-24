@@ -86,6 +86,7 @@ import {
 	MiChatApproval,
 } from './_.js';
 import type { Provider } from '@nestjs/common';
+import { RelationAccessService } from '@/core/RelationAccessService.js';
 import type { DataSource } from 'typeorm';
 
 const $usersRepository: Provider = {
@@ -544,6 +545,11 @@ const $reversiGamesRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $relationAccessService: Provider = {
+    provide: DI.relationAccessService,
+    useClass: RelationAccessService,
+};
+
 @Module({
 	imports: [],
 	providers: [
@@ -623,6 +629,7 @@ const $reversiGamesRepository: Provider = {
 		$chatApprovalsRepository,
 		$bubbleGameRecordsRepository,
 		$reversiGamesRepository,
+		$relationAccessService,
 	],
 	exports: [
 		$usersRepository,
@@ -701,6 +708,7 @@ const $reversiGamesRepository: Provider = {
 		$chatApprovalsRepository,
 		$bubbleGameRecordsRepository,
 		$reversiGamesRepository,
+		$relationAccessService,
 	],
 })
 export class RepositoryModule {

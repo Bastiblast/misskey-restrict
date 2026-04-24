@@ -5,15 +5,20 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
-	<div v-if="tab === 'featured'">
-		<XFeatured/>
+	<div v-if="restrictModeEnabled" class="_spacer" style="--MI_SPACER-w: 800px;">
+		<MkInfo warn>Access Denied</MkInfo>
 	</div>
-	<div v-else-if="tab === 'users'">
-		<XUsers/>
-	</div>
-	<div v-else-if="tab === 'roles'">
-		<XRoles/>
-	</div>
+	<template v-else>
+		<div v-if="tab === 'featured'">
+			<XFeatured/>
+		</div>
+		<div v-else-if="tab === 'users'">
+			<XUsers/>
+		</div>
+		<div v-else-if="tab === 'roles'">
+			<XRoles/>
+		</div>
+	</template>
 </PageWithHeader>
 </template>
 
@@ -24,6 +29,8 @@ import XUsers from './explore.users.vue';
 import XRoles from './explore.roles.vue';
 import { definePage } from '@/page.js';
 import { i18n } from '@/i18n.js';
+import { restrictModeEnabled } from '@/instance.js';
+import MkInfo from '@/components/MkInfo.vue';
 
 const props = withDefaults(defineProps<{
 	initialTab?: string;

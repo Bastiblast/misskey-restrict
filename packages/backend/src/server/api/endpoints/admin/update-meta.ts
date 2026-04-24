@@ -218,6 +218,8 @@ export const paramDef = {
 		remoteNotesCleaningExpiryDaysForEachNotes: { type: 'number' },
 		remoteNotesCleaningMaxProcessingDurationInMinutes: { type: 'number' },
 		showRoleBadgesOfRemoteUsers: { type: 'boolean' },
+		enableRestrictMode: { type: 'boolean' },
+		silentFollows: { type: 'boolean' },
 	},
 	required: [],
 } as const;
@@ -760,6 +762,14 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (ps.showRoleBadgesOfRemoteUsers !== undefined) {
 				set.showRoleBadgesOfRemoteUsers = ps.showRoleBadgesOfRemoteUsers;
+			}
+
+			if (ps.enableRestrictMode !== undefined) {
+				set.enableRestrictMode = ps.enableRestrictMode;
+			}
+
+			if (ps.silentFollows !== undefined) {
+				set.silentFollows = ps.silentFollows;
 			}
 
 			const before = await this.metaService.fetch(true);

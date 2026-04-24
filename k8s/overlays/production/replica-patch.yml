@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: misskey
+  namespace: misskey
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: misskey
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "2Gi"
+            limits:
+              cpu: "4000m"
+              memory: "8Gi"

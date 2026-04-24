@@ -336,13 +336,29 @@ SPDX-License-Identifier: AGPL-3.0-only
 							</SearchMarker>
 
 							<template v-if="federationForm.state.cacheRemoteFiles">
-								<SearchMarker :keywords="['cache', 'remote', 'sensitive', 'files']">
+								<SearchMarker>
 									<MkSwitch v-model="federationForm.state.cacheRemoteSensitiveFiles">
 										<template #label><SearchLabel>{{ i18n.ts.cacheRemoteSensitiveFiles }}</SearchLabel><span v-if="federationForm.modifiedStates.cacheRemoteSensitiveFiles" class="_modified">{{ i18n.ts.modified }}</span></template>
 										<template #caption><SearchText>{{ i18n.ts.cacheRemoteSensitiveFilesDescription }}</SearchText></template>
 									</MkSwitch>
 								</SearchMarker>
 							</template>
+
+							<hr class="_margin"/>
+
+							<SearchMarker :keywords="['restrict', 'mode', 'private']">
+								<MkSwitch v-model="federationForm.state.enableRestrictMode">
+									<template #label><SearchLabel>Restrict Mode</SearchLabel><span v-if="federationForm.modifiedStates.enableRestrictMode" class="_modified">{{ i18n.ts.modified }}</span></template>
+									<template #caption><SearchText>Enable strict private network mode (mutual follows required for content access)</SearchText></template>
+								</MkSwitch>
+							</SearchMarker>
+
+							<SearchMarker :keywords="['silent', 'follows']">
+								<MkSwitch v-model="federationForm.state.silentFollows">
+									<template #label><SearchLabel>Silent Follows</SearchLabel><span v-if="federationForm.modifiedStates.silentFollows" class="_modified">{{ i18n.ts.modified }}</span></template>
+									<template #caption><SearchText>Follow requests produce no notifications</SearchText></template>
+								</MkSwitch>
+							</SearchMarker>
 						</div>
 					</MkFolder>
 				</SearchMarker>
@@ -487,6 +503,8 @@ const federationForm = useForm({
 	allowExternalApRedirect: meta.allowExternalApRedirect,
 	cacheRemoteFiles: meta.cacheRemoteFiles,
 	cacheRemoteSensitiveFiles: meta.cacheRemoteSensitiveFiles,
+	enableRestrictMode: meta.enableRestrictMode,
+	silentFollows: meta.silentFollows,
 }, async (state) => {
 	await os.apiWithDialog('admin/update-meta', {
 		federation: state.federation,
@@ -497,6 +515,8 @@ const federationForm = useForm({
 		allowExternalApRedirect: state.allowExternalApRedirect,
 		cacheRemoteFiles: state.cacheRemoteFiles,
 		cacheRemoteSensitiveFiles: state.cacheRemoteSensitiveFiles,
+		enableRestrictMode: state.enableRestrictMode,
+		silentFollows: state.silentFollows,
 	});
 	fetchInstance(true);
 });

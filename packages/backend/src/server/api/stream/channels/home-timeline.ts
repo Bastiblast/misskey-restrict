@@ -12,6 +12,9 @@ import { isRenotePacked, isQuotePacked } from '@/misc/is-renote.js';
 import type { JsonObject } from '@/misc/json-value.js';
 import Channel, { type ChannelRequest } from '../channel.js';
 import { REQUEST } from '@nestjs/core';
+import { RelationAccessService } from '@/core/RelationAccessService.js';
+import { DI } from '@/di-symbols.js';
+import type { MiMeta } from '@/models/Meta.js';
 
 @Injectable({ scope: Scope.TRANSIENT })
 export class HomeTimelineChannel extends Channel {
@@ -22,12 +25,15 @@ export class HomeTimelineChannel extends Channel {
 	private withRenotes: boolean;
 	private withFiles: boolean;
 
-	constructor(
+ 	constructor(
 		@Inject(REQUEST)
 		request: ChannelRequest,
 
 		private noteEntityService: NoteEntityService,
 		private noteStreamingHidingService: NoteStreamingHidingService,
+		private relationAccessService: RelationAccessService,
+		@Inject(DI.meta)
+		private meta: MiMeta,
 	) {
 		super(request);
 		//this.onNote = this.onNote.bind(this);
@@ -44,6 +50,16 @@ export class HomeTimelineChannel extends Channel {
 	@bindThis
 	private async onNote(note: Packed<'Note'>) {
 		const isMe = this.user!.id === note.userId;
+
+		// Enforce restrict mode: only show self or mutual relations
+		if (this.meta?.enableRestrictMode) {
+			// If there is no signed-in user, do not expose non-self notes
+			if (this.user == null) return;
+			if (note.userId !== this.user.id) {
+				const hasRelation = await this.relationAccessService.isMutualRelation(this.user.id, note.userId);
+				if (!hasRelation) return;
+			}
+		}
 
 		if (this.withFiles && (note.fileIds == null || note.fileIds.length === 0)) return;
 

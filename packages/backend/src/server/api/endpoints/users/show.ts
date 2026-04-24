@@ -170,13 +170,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					user = await this.usersRepository.findOneBy(q);
 				}
 
-				if (user == null || (!isModerator && user.isSuspended)) {
-					throw new ApiError(meta.errors.noSuchUser);
-				}
+            if (user == null || (!isModerator && user.isSuspended)) {
+                throw new ApiError(meta.errors.noSuchUser);
+            }
 
-				if (this.serverSettings.ugcVisibilityForVisitor === 'local' && user.host != null && me == null) {
-					throw new ApiError(meta.errors.noSuchUser);
-				}
+            if (this.serverSettings.ugcVisibilityForVisitor === 'local' && user.host != null && me == null) {
+                throw new ApiError(meta.errors.noSuchUser);
+            }
 
 				if (user.host == null) {
 					if (me == null && ip != null) {
@@ -186,10 +186,43 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					}
 				}
 
-				return await this.userEntityService.pack(user, me, {
-					schema: 'UserDetailed',
-				});
-			}
+                // Build the detailed user payload, but mask sensitive fields when viewing
+                // a profile that is not mutual with the viewer.
+                const packResult = await this.userEntityService.pack(user, me, {
+                    schema: 'UserDetailed',
+                });
+
+                // Determine whether we should expose sensitive fields.
+                // Rules:
+                // - If the viewer is the user themselves, expose everything.
+                // - If there is a viewer (logged in) and the relation is mutual, expose everything.
+                // - Otherwise (anon viewer or non-mutual relation), hide sensitive fields.
+                let shouldExposeSensitive = false;
+                const viewer = me as any;
+                if (viewer && viewer.id && viewer.id === user.id) {
+                    shouldExposeSensitive = true;
+                } else if (viewer && viewer.id) {
+                    // viewer exists and is viewing another user's profile
+                    const relation = await this.userEntityService.getRelation(viewer.id, user.id);
+                    shouldExposeSensitive = !!(relation.isFollowing && relation.isFollowed);
+                } else {
+                    // anonymous viewer
+                    shouldExposeSensitive = false;
+                }
+
+                if (!shouldExposeSensitive && packResult && typeof (packResult as any) === 'object') {
+                    const pr = packResult as any;
+                    // Prune sensitive fields if present
+                    delete pr.notesCount;
+                    delete pr.followersCount;
+                    delete pr.followingCount;
+                    delete pr.pinnedNotes;
+                    delete pr.achievements;
+                    delete pr.fields;
+                }
+
+                return packResult;
+            }
 		});
 	}
 }

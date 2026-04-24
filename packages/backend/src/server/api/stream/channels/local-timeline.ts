@@ -39,6 +39,9 @@ export class LocalTimelineChannel extends Channel {
 
 	@bindThis
 	public async init(params: JsonObject) {
+		const instance = await this.metaService.fetch(true);
+		if (instance.enableRestrictMode) return false;
+
 		const policies = await this.roleService.getUserPolicies(this.user ? this.user.id : null);
 		if (!policies.ltlAvailable) return;
 

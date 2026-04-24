@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: misskey-config
+  namespace: misskey
+  labels:
+    app.kubernetes.io/name: misskey
+    app.kubernetes.io/component: configuration
+data:
+  default.yml: |-
+    url: http://192.168.1.27:3654
+    port: 3000
+
+    db:
+      host: misskey-postgres
+      port: 5432
+      db: misskey
+      user: misskey
+      pass: ${MK_DB_PASS}
+      disableCache: false
+
+    dbReplications: false
+
+    redis:
+      host: misskey-redis
+      port: 6379
+
+    redisForPubsub:
+      host: misskey-redis
+      port: 6379
+
+    redisForJobQueue:
+      host: misskey-redis
+      port: 6379
+
+    redisForTimelines:
+      host: misskey-redis
+      port: 6379
+
+    redisForReactions:
+      host: misskey-redis
+      port: 6379
+
+    fulltextSearch:
+      provider: sqlLike
+
+    id: 'aidx'
+
+    proxyBypassHosts:
+      - api.deepl.com
+      - api-free.deepl.com
+      - www.recaptcha.net
+      - hcaptcha.com
+      - challenges.cloudflare.com
+
+    maxFileSize: 262144000
+
+    # MISSKEY_RESTRICT settings
+    enableRestrictMode: true
+    silentFollows: true
+    federation: 'none'

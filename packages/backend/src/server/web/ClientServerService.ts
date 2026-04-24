@@ -45,6 +45,8 @@ import { FeedService } from './FeedService.js';
 import { UrlPreviewService } from './UrlPreviewService.js';
 import { ClientLoggerService } from './ClientLoggerService.js';
 import { HtmlTemplateService } from './HtmlTemplateService.js';
+import { AuthenticateService } from '@/server/api/AuthenticateService.js';
+import { RelationAccessService } from '@/core/RelationAccessService.js';
 
 import { BasePage } from './views/base.js';
 import { UserPage } from './views/user.js';
@@ -127,6 +129,8 @@ export class ClientServerService {
 		private feedService: FeedService,
 		private htmlTemplateService: HtmlTemplateService,
 		private clientLoggerService: ClientLoggerService,
+		private authenticateService: AuthenticateService,
+		private relationAccessService: RelationAccessService,
 	) {
 		//this.createServer = this.createServer.bind(this);
 		const backendRootdir = resolve(this.config.rootDir, 'packages/backend');
@@ -446,6 +450,27 @@ export class ClientServerService {
 			}));
 		};
 
+		const checkRestrictAccess = async (request: any, ownerId: string | null): Promise<boolean> => {
+			if (!this.meta.enableRestrictMode) return true;
+			if (!ownerId) return false;
+
+			const token = request.headers.authorization?.replace('Bearer ', '') ??
+				(request.cookies as Record<string, string> | undefined)?.['token'] ??
+				null;
+
+			let viewerId: string | null = null;
+			try {
+				const [user] = await this.authenticateService.authenticate(token);
+				if (user) viewerId = user.id;
+			} catch {
+				viewerId = null;
+			}
+
+			if (!viewerId) return false;
+
+			return await this.relationAccessService.canAccessContent(viewerId, ownerId);
+		};
+
 		// URL preview endpoint
 		fastify.get<{ Querystring: { url: string; lang: string; } }>('/url', (request, reply) => this.urlPreviewService.handle(request, reply));
 
@@ -463,6 +488,10 @@ export class ClientServerService {
 
 		// Atom
 		fastify.get<{ Params: { user?: string; } }>('/@:user.atom', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			if (request.params.user == null) return await renderBase(reply);
 
 			const feed = await getFeed(request.params.user);
@@ -478,6 +507,10 @@ export class ClientServerService {
 
 		// RSS
 		fastify.get<{ Params: { user?: string; } }>('/@:user.rss', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			if (request.params.user == null) return await renderBase(reply);
 
 			const feed = await getFeed(request.params.user);
@@ -493,6 +526,10 @@ export class ClientServerService {
 
 		// JSON
 		fastify.get<{ Params: { user?: string; } }>('/@:user.json', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			if (request.params.user == null) return await renderBase(reply);
 
 			const feed = await getFeed(request.params.user);
@@ -524,6 +561,10 @@ export class ClientServerService {
 						(this.meta.ugcVisibilityForVisitor === 'local' && user.host == null)
 				)
 			) {
+				if (!await checkRestrictAccess(request, user.id)) {
+					return await renderBase(reply);
+				}
+
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: user.id });
 
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -589,6 +630,10 @@ export class ClientServerService {
 					(this.meta.ugcVisibilityForVisitor === 'local' && note.userHost == null)
 				)
 			) {
+				if (!await checkRestrictAccess(request, note.userId)) {
+					return await renderBase(reply);
+				}
+
 				const _note = await this.noteEntityService.pack(note);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: note.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -625,6 +670,10 @@ export class ClientServerService {
 			});
 
 			if (page) {
+				if (!await checkRestrictAccess(request, page.userId)) {
+					return await renderBase(reply);
+				}
+
 				const _page = await this.pageEntityService.pack(page);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: page.userId });
 				if (['public'].includes(page.visibility)) {
@@ -677,6 +726,10 @@ export class ClientServerService {
 			});
 
 			if (clip && clip.isPublic) {
+				if (!await checkRestrictAccess(request, clip.userId)) {
+					return await renderBase(reply);
+				}
+
 				const _clip = await this.clipEntityService.pack(clip);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: clip.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -702,6 +755,10 @@ export class ClientServerService {
 			const post = await this.galleryPostsRepository.findOneBy({ id: request.params.post });
 
 			if (post) {
+				if (!await checkRestrictAccess(request, post.userId)) {
+					return await renderBase(reply);
+				}
+
 				const _post = await this.galleryPostEntityService.pack(post);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: post.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -726,6 +783,10 @@ export class ClientServerService {
 			});
 
 			if (channel) {
+				if (!await checkRestrictAccess(request, channel.userId)) {
+					return await renderBase(reply);
+				}
+
 				const _channel = await this.channelEntityService.pack(channel);
 				reply.header('Cache-Control', 'public, max-age=15');
 				return await HtmlTemplateService.replyHtml(reply, ChannelPage({
@@ -789,6 +850,10 @@ export class ClientServerService {
 
 		//#region embed pages
 		fastify.get<{ Params: { user: string; } }>('/embed/user-timeline/:user', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			reply.removeHeader('X-Frame-Options');
 
 			const user = await this.usersRepository.findOneBy({
@@ -811,6 +876,10 @@ export class ClientServerService {
 		});
 
 		fastify.get<{ Params: { note: string; } }>('/embed/notes/:note', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			reply.removeHeader('X-Frame-Options');
 
 			const note = await this.notesRepository.findOne({
@@ -837,6 +906,10 @@ export class ClientServerService {
 		});
 
 		fastify.get<{ Params: { clip: string; } }>('/embed/clips/:clip', async (request, reply) => {
+			if (this.meta.enableRestrictMode) {
+				reply.code(403);
+				return;
+			}
 			reply.removeHeader('X-Frame-Options');
 
 			const clip = await this.clipsRepository.findOneBy({

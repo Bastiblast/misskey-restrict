@@ -9,6 +9,7 @@ import { clearCache } from './utility/clear-cache.js';
 import type { ComputedRef } from 'vue';
 import { $i } from '@/i.js';
 import { miLocalStorage } from '@/local-storage.js';
+import { restrictModeEnabled } from '@/instance.js';
 import { openInstanceMenu, openToolsMenu } from '@/ui/_common_/common.js';
 import { lookup } from '@/utility/lookup.js';
 import * as os from '@/os.js';
@@ -57,6 +58,7 @@ export const navbarItemDef = reactive<{
 	explore: {
 		title: i18n.ts.explore,
 		icon: 'ti ti-hash',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/explore',
 	},
 	announcements: {
@@ -68,11 +70,13 @@ export const navbarItemDef = reactive<{
 	search: {
 		title: i18n.ts.search,
 		icon: 'ti ti-search',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/search',
 	},
 	lookup: {
 		title: i18n.ts.lookup,
 		icon: 'ti ti-world-search',
+		show: computed(() => !restrictModeEnabled.value),
 		action: (ev) => {
 			lookup();
 		},
@@ -92,7 +96,7 @@ export const navbarItemDef = reactive<{
 	antennas: {
 		title: i18n.ts.antennas,
 		icon: 'ti ti-antenna',
-		show: computed(() => $i != null),
+		show: computed(() => $i != null && !restrictModeEnabled.value),
 		to: '/my/antennas',
 	},
 	favorites: {
@@ -104,6 +108,7 @@ export const navbarItemDef = reactive<{
 	pages: {
 		title: i18n.ts.pages,
 		icon: 'ti ti-news',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/pages',
 	},
 	play: {
@@ -114,17 +119,19 @@ export const navbarItemDef = reactive<{
 	gallery: {
 		title: i18n.ts.gallery,
 		icon: 'ti ti-icons',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/gallery',
 	},
 	clips: {
 		title: i18n.ts.clip,
 		icon: 'ti ti-paperclip',
-		show: computed(() => $i != null),
+		show: computed(() => $i != null && !restrictModeEnabled.value),
 		to: '/my/clips',
 	},
 	channels: {
 		title: i18n.ts.channel,
 		icon: 'ti ti-device-tv',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/channels',
 	},
 	chat: {
@@ -143,6 +150,7 @@ export const navbarItemDef = reactive<{
 	games: {
 		title: 'Misskey Games',
 		icon: 'ti ti-device-gamepad',
+		show: computed(() => !restrictModeEnabled.value),
 		to: '/games',
 	},
 	ui: {

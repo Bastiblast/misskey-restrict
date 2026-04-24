@@ -97,7 +97,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const sinceId = ps.sinceId ?? (ps.sinceDate ? this.idService.gen(ps.sinceDate!) : null);
 
 			const policies = await this.roleService.getUserPolicies(me.id);
-			if (!policies.ltlAvailable) {
+			if (!policies.ltlAvailable || this.serverSettings.enableRestrictMode) {
 				throw new ApiError(meta.errors.stlDisabled);
 			}
 
