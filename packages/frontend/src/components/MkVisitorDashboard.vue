@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import * as Misskey from 'misskey-js';
 import { instanceName } from '@@/js/config.js';
 import type { MenuItem } from '@/types/menu.js';
@@ -96,6 +96,26 @@ function signup() {
 
 function showMenu(ev: PointerEvent) {
 	openInstanceMenu(ev);
+}
+
+onMounted(() => {
+	const params = new URLSearchParams(window.location.search);
+	const inviteCode = params.get('invite');
+	if (inviteCode) {
+		signupWithCode(inviteCode);
+		params.delete('invite');
+		const newUrl = `${window.location.pathname}${params.toString() ? '?' + params.toString() : ''}${window.location.hash}`;
+		window.history.replaceState(null, '', newUrl);
+	}
+});
+
+function signupWithCode(code: string) {
+	const { dispose } = os.popup(XSignupDialog, {
+		autoSet: true,
+		invitationCode: code,
+	}, {
+		closed: () => dispose(),
+	});
 }
 </script>
 

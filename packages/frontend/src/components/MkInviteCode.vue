@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<MkFolder>
+<MkFolder @opened="onFolderOpened">
 	<template #label>{{ invite.code }}</template>
 	<template #suffix>
 		<span v-if="invite.used">{{ i18n.ts.used }}</span>
@@ -14,15 +14,20 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<template #footer>
 		<div class="_buttons">
 			<MkButton v-if="!invite.used && !isExpired" primary rounded @click="copyInviteCode()"><i class="ti ti-copy"></i> {{ i18n.ts.copy }}</MkButton>
+			<MkButton v-if="!invite.used && !isExpired" rounded @click="copyInviteUrl()"><i class="ti ti-link"></i> {{ i18n.ts.copyUrl }}</MkButton>
 			<MkButton v-if="!invite.used || moderator" danger rounded @click="deleteCode()"><i class="ti ti-trash"></i> {{ i18n.ts.delete }}</MkButton>
 		</div>
 	</template>
 
 	<div :class="$style.root">
 		<div :class="$style.items">
-			<div>
+			<div v-if="!invite.used && !isExpired">
 				<div :class="$style.label">{{ i18n.ts.invitationCode }}</div>
 				<div class="_selectableAtomic">{{ invite.code }}</div>
+			</div>
+			<div v-if="!invite.used && !isExpired">
+				<div :class="$style.label">QR Code</div>
+				<div ref="qrCodeEl" :class="$style.qr"></div>
 			</div>
 			<div v-if="moderator">
 				<div :class="$style.label">{{ i18n.ts.inviteCodeCreator }}</div>
@@ -60,12 +65,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
+import QRCodeStyling from 'qr-code-styling';
+import tinycolor from 'tinycolor2';
 import * as Misskey from 'misskey-js';
+import { url } from '@@/js/config.js';
 import MkFolder from '@/components/MkFolder.vue';
 import MkButton from '@/components/MkButton.vue';
-import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { i18n } from '@/i18n.js';
+import { instance } from '@/instance.js';
 import * as os from '@/os.js';
 
 const props = defineProps<{
@@ -81,6 +89,79 @@ const isExpired = computed(() => {
 	return props.invite.expiresAt && new Date(props.invite.expiresAt) < new Date();
 });
 
+const qrCodeEl = ref<HTMLDivElement | null>(null);
+
+const baseUrl = (url as string | undefined) || window.location.origin;
+
+const inviteUrl = computed(() => {
+	return `${baseUrl}/?invite=${props.invite.code}`;
+});
+
+const qrCodeInstance = new QRCodeStyling({
+	width: 230,
+	height: 230,
+	margin: 8,
+	type: 'canvas',
+	data: inviteUrl.value,
+	qrOptions: {
+		typeNumber: 0,
+		mode: 'Byte',
+		errorCorrectionLevel: 'M',
+	},
+	dotsOptions: {
+		type: 'rounded',
+		color: tinycolor(instance.themeColor ?? '#86b300').toRgbString(),
+	},
+	cornersDotOptions: {
+		type: 'dot',
+	},
+	cornersSquareOptions: {
+		type: 'extra-rounded',
+	},
+	backgroundOptions: {
+		color: '#ffffff',
+	},
+});
+
+function appendQrCode() {
+	if (qrCodeEl.value != null) {
+		qrCodeInstance.append(qrCodeEl.value);
+	}
+}
+
+onMounted(() => {
+	appendQrCode();
+});
+
+function onFolderOpened() {
+	nextTick(() => {
+		appendQrCode();
+	});
+}
+
+async function copyText(text: string) {
+	if (!text) return;
+	try {
+		await navigator.clipboard.writeText(text);
+		os.toast(i18n.ts.copiedToClipboard);
+	} catch {
+		const ta = document.createElement('textarea');
+		ta.value = text;
+		ta.style.position = 'fixed';
+		ta.style.opacity = '0';
+		document.body.appendChild(ta);
+		ta.focus();
+		ta.select();
+		try {
+			document.execCommand('copy');
+			os.toast(i18n.ts.copiedToClipboard);
+		} catch {
+			os.toast('Failed to copy');
+		}
+		document.body.removeChild(ta);
+	}
+}
+
 function deleteCode() {
 	os.apiWithDialog('invite/delete', {
 		inviteId: props.invite.id,
@@ -89,7 +170,11 @@ function deleteCode() {
 }
 
 function copyInviteCode() {
-	copyToClipboard(props.invite.code);
+	copyText(props.invite.code);
+}
+
+function copyInviteUrl() {
+	copyText(inviteUrl.value);
 }
 </script>
 
@@ -121,5 +206,19 @@ function copyInviteCode() {
 	--height: 24px;
 	width: var(--height);
 	height: var(--height);
+}
+
+.qr {
+	width: 160px;
+	height: 160px;
+	border-radius: 8px;
+	overflow: clip;
+	background: #fff;
+
+	> svg,
+	> canvas {
+		width: 100%;
+		height: 100%;
+	}
 }
 </style>
